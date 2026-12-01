@@ -196,7 +196,7 @@ mm.add({ desktop: '(min-width: 761px)', motion: '(prefers-reduced-motion: no-pre
     .from('.briefing__hero', { yPercent: 18, autoAlpha: 0, ease: 'power2.out' }, 0)
   agents.forEach((a) => {
     const x = parseFloat(a.dataset.x)
-    const sx = desktop ? Math.min(window.innerWidth / 9, 150) : window.innerWidth / 5.5
+    const sx = desktop ? Math.min(window.innerWidth / 9, 150) : window.innerWidth / 7.5
     bt.fromTo(a, { x: 0, xPercent: -50, autoAlpha: 0 }, { x: x * sx, xPercent: -50, autoAlpha: 1, ease: 'power2.out' }, 0.15)
     bt.fromTo($('.agent__shadow', a), { skewX: 0, scaleY: 0, xPercent: -50 }, { skewX: x > 0 ? -38 : 38, scaleY: 1, xPercent: -50, ease: 'none' }, 0.3)
   })
