@@ -45,8 +45,8 @@ export const files = [
         name: 'Who Is To Blame',
         tagline: 'Next.js web app',
         text: 'A web app built with Next.js. Short description to come from Taras.',
-        meta: [['Role', 'Developer'], ['Stack', 'Next.js'], ['Code', 'GitHub']],
-        link: 'https://github.com/Taras-Galper/whoistoblame',
+        meta: [['Role', 'Developer'], ['Stack', 'Next.js'], ['Live', 'whoistoblame.com']],
+        link: 'https://whoistoblame.com',
         art: 'browser',
       },
       {
