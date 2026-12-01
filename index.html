@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Taras · From pixels to steel</title>
+  <meta name="description" content="Taras: graphic designer, vibe coder, manufacturing planner and CNC programmer. From pixels to steel." />
+  <meta name="theme-color" content="#0A0A0B" />
+  <meta property="og:title" content="Taras · From pixels to steel" />
+  <meta property="og:description" content="Designer · Coder · Machinist" />
+  <meta property="og:image" content="/media/og.jpg" />
+  <link rel="preload" href="/fonts/josefin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/media/taras.webp" as="image" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230A0A0B'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23E9B96E' stroke-width='4'/%3E%3Ctext x='32' y='41' font-family='sans-serif' font-size='24' fill='%23EFE6D2' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <!-- ========== OPENING TITLES ========== -->
+  <div id="intro" class="intro" aria-hidden="true">
+    <canvas id="tunnel" class="tunnel"></canvas>
+    <div class="intro__ring"></div>
+    <img class="intro__man" src="/media/taras.webp" alt="" />
+    <div class="intro__pitch small">From pixels to steel</div>
+    <h1 class="intro__title caps" aria-label="Taras"><span>T</span><span>A</span><span>R</span><span>A</span><span>S</span></h1>
+    <div class="intro__roles small"><span>Designer</span><i>·</i><span>Coder</span><i>·</i><span>Machinist</span></div>
+    <button class="intro__skip" id="skip" type="button">Skip intro</button>
+    <div class="letterbox"></div>
+  </div>
+
+  <!-- ========== HUD ========== -->
+  <header class="hud">
+    <a href="#top" class="hud__mark small">taftaras.com</a>
+    <nav class="hud__nav small" aria-label="Sections">
+      <a href="#briefing">Briefing</a>
+      <a href="#missions">Missions</a>
+      <a href="#finale">Contact</a>
+    </nav>
+    <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Toggle sound">
+      <span class="small">Sound</span>
+      <span class="sound__bars"><i></i><i></i><i></i><i></i></span>
+    </button>
+  </header>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main id="top">
+    <!-- HERO (after intro) -->
+    <section class="hero" id="hero">
+      <canvas id="tunnel2" class="tunnel"></canvas>
+      <div class="hero__ring"></div>
+      <img class="hero__man" src="/media/taras.webp" alt="Taras in a black tuxedo" />
+      <div class="hero__pitch small">From pixels to steel</div>
+      <h2 class="hero__title caps">Taras</h2>
+      <div class="hero__roles small">Designer · Coder · Machinist</div>
+      <div class="scrollcue small">Scroll <span></span></div>
+      <div class="letterbox"></div>
+    </section>
+
+    <!-- BRIEFING -->
+    <section class="briefing" id="briefing">
+      <div class="briefing__wall">
+        <div class="briefing__bg caps">TARAS</div>
+      </div>
+      <div class="briefing__floor"></div>
+      <div class="lineup">
+        <figure class="agent" data-x="-3"><img src="/media/silhouette.webp" alt="" /><span class="agent__shadow"></span><figcaption class="small">Designer</figcaption></figure>
+        <figure class="agent" data-x="-1.6"><img src="/media/silhouette.webp" alt="" /><span class="agent__shadow"></span><figcaption class="small">Coder</figcaption></figure>
+        <figure class="agent" data-x="1.6"><img src="/media/silhouette.webp" alt="" /><span class="agent__shadow"></span><figcaption class="small">Machinist</figcaption></figure>
+      </div>
+      <img class="briefing__hero" src="/media/taras.webp" alt="" />
+      <div class="briefing__copy">
+        <div class="kicker small">Briefing</div>
+        <h2 class="briefing__head">From pixels<br />to steel.</h2>
+        <p class="typed" data-typed>One agent, three covers. I design brands and visuals, vibe-code games and web apps, and plan manufacturing and program CNC machines. I design it, code it and machine it.</p>
+        <dl class="dossier-meta">
+          <div><dt>Codename</dt><dd>TAFTARAS</dd></div>
+          <div><dt>Specialities</dt><dd>Design · Code · CNC</dd></div>
+          <div><dt>Status</dt><dd>Available for missions</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- MISSIONS -->
+    <div id="missions"></div>
+  </main>
+
+  <!-- FINALE -->
+  <section class="finale" id="finale">
+    <div class="finale__stage">
+      <video id="finaleVideo" class="finale__video" muted playsinline preload="none" poster="/media/finale-poster.jpg">
+        <source data-src="/media/finale.webm" type="video/webm" />
+        <source data-src="/media/finale.mp4" type="video/mp4" />
+      </video>
+      <div class="finale__shade"></div>
+      <div class="finale__title caps">TARAS</div>
+      <div class="finale__contact">
+        <div class="small kicker">Your next mission</div>
+        <a class="finale__mail" href="mailto:hello@taftaras.com">hello@taftaras.com</a>
+        <div class="finale__links small">
+          <a href="https://github.com/Taras-Galper" target="_blank" rel="noopener">GitHub</a><i>·</i>
+          <a href="#" data-todo>LinkedIn</a><i>·</i>
+          <a href="#" data-todo>Instagram</a>
+        </div>
+      </div>
+      <button class="finale__replay small" id="replay" type="button">Replay</button>
+      <div class="letterbox"></div>
+    </div>
+    <footer class="credits small">
+      <span>Starring Taras</span><span>Designed, coded &amp; machined by Taras</span><span>© 2026 taftaras.com</span>
+    </footer>
+  </section>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
