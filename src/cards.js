@@ -3,6 +3,7 @@
 // depth-of-field blur, one card sticks to the screen and presents the project,
 // and on further scroll it slides down out of view before the next stack.
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { makeArt } from './art.js'
 import { cardFace, cardBack, suitColor, suitGlyph } from './deckart.js'
 
@@ -108,7 +109,10 @@ export function animateDeck(host, projects, files, { desktop, reduce }) {
   const chapterS = host.querySelector('.deck__chapter span')
   const progress = host.querySelector('.deck__progress b')
 
+  let chapter = -1
   const setChapter = (i) => {
+    if (i === chapter) return
+    chapter = i
     const { file } = projects[i]
     chapterB.textContent = `File ${file.id} · ${file.cover}`
     chapterS.textContent = file.intro
@@ -142,6 +146,25 @@ export function animateDeck(host, projects, files, { desktop, reduce }) {
   const GAP = 0.7 // px between cards in the deck
 
   const STEP = 3 // timeline units per project
+  // where each card rests in full view, as progress through the pinned deck
+  const per = 1 / projects.length
+  const rest = projects.map((_, i) => i * per + per * (1.85 / STEP))
+  const stops = [0, ...rest, 1]
+  // phones: remember where a swipe began, so one swipe moves exactly one card
+  let fromP = 0
+  const onScrollStart = () => { if (tl.scrollTrigger) fromP = tl.scrollTrigger.progress }
+  if (!desktop) ScrollTrigger.addEventListener('scrollStart', onScrollStart)
+  const nearest = (v) => stops.reduce((best, s, i) => (Math.abs(s - v) < Math.abs(stops[best] - v) ? i : best), 0)
+  const snap = window.__noSnap ? false : desktop
+    ? { snapTo: (v) => rest[Math.min(projects.length - 1, Math.floor(v / per))], duration: { min: 0.3, max: 0.9 }, delay: 0.15, ease: 'power2.inOut' }
+    : {
+        snapTo: (v) => {
+          const cur = nearest(fromP)
+          if (Math.abs(v - fromP) < 0.004) return stops[cur]
+          return stops[Math.max(0, Math.min(stops.length - 1, cur + (v > fromP ? 1 : -1)))]
+        },
+        duration: { min: 0.35, max: 0.8 }, delay: 0.05, ease: 'power2.inOut', inertia: false,
+      }
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
     scrollTrigger: {
@@ -149,13 +172,8 @@ export function animateDeck(host, projects, files, { desktop, reduce }) {
       start: 'top top',
       end: `+=${projects.length * (desktop ? 220 : 180)}%`,
       pin: stage,
-      scrub: 0.8,
-      snap: desktop && !window.__noSnap ? { snapTo: (v) => {
-        // rest on each card's "presenting" moment
-        const per = 1 / projects.length
-        const idx = Math.min(projects.length - 1, Math.floor(v / per))
-        return idx * per + per * (1.85 / STEP)
-      }, duration: { min: 0.3, max: 0.9 }, delay: 0.15, ease: 'power2.inOut' } : false,
+      scrub: desktop ? 0.8 : 0.5,
+      snap,
     },
   })
 
@@ -200,7 +218,6 @@ export function animateDeck(host, projects, files, { desktop, reduce }) {
     })
 
     // 3. the presenting card shoots out of the middle of the deck and sticks to the glass
-    if (i > 0) tl.call(setChapter, [i], t + BURST)
     tl.to(card, { z: 0, x: 0, y: 0, rotation: 0, rotationX: 0, rotationY: 0, scale: 1.06, duration: 0.5, ease: 'power3.out' }, t + BURST + 0.12)
     tl.to(card, { '--lift': 0, duration: 0.12, ease: 'power2.in' }, t + BURST + 0.52)
     tl.to(card, { scale: 1, duration: 0.18, ease: 'back.out(3)' }, t + BURST + 0.62)
@@ -219,5 +236,8 @@ export function animateDeck(host, projects, files, { desktop, reduce }) {
     }
   })
 
-  return () => { flyers.forEach((f) => f.remove()) }
+  // chapter label and counter follow the scroll position both ways
+  tl.eventCallback('onUpdate', () => setChapter(Math.max(0, Math.min(projects.length - 1, Math.floor((tl.time() - 0.62) / STEP)))))
+
+  return () => { flyers.forEach((f) => f.remove()); ScrollTrigger.removeEventListener('scrollStart', onScrollStart) }
 }

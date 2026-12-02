@@ -8,6 +8,8 @@ import { toggleSound } from './sound.js'
 import { buildForge } from './forge.js'
 
 gsap.registerPlugin(ScrollTrigger)
+// phones: the address bar showing/hiding must not re-measure pinned scenes mid-swipe
+ScrollTrigger.config({ ignoreMobileResize: true })
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const isDesktop = () => window.matchMedia('(min-width: 761px)').matches
