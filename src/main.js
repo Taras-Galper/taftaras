@@ -3,7 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import { files } from './data.js'
-import { makeArt } from './art.js'
+import { buildDeck, animateDeck } from './cards.js'
 import { toggleSound } from './sound.js'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -78,45 +78,9 @@ function decode(el, text, dur = 1.4) {
   })
 }
 
-/* ---------------- build missions from data ---------------- */
-const host = $('#missions')
-let missionNo = 0
-const total = files.reduce((a, f) => a + f.missions.length, 0)
-files.forEach((file, fi) => {
-  const intro = document.createElement('section')
-  intro.className = 'file-intro' + (fi % 2 === 0 ? ' is-light' : '')
-  intro.style.setProperty('--accent', file.accent)
-  const suits = ['♠', '♥', '♦', '♣']
-  intro.innerHTML = `
-    <div class="cards">${Array.from({ length: 9 }, (_, i) => `<div class="card ${i % 3 === 0 ? 'back' : ''}">${i % 3 === 0 ? '' : suits[i % 4]}</div>`).join('')}</div>
-    <div class="file-intro__cover small">Cover identity · ${file.cover}</div>
-    <div class="file-intro__num caps">File ${file.id}</div>
-    <div class="file-intro__label"><p>${file.intro}</p></div>`
-  host.appendChild(intro)
-
-  file.missions.forEach((m, mi) => {
-    missionNo++
-    const sec = document.createElement('section')
-    sec.className = 'mission'
-    sec.style.setProperty('--accent', file.accent)
-    sec.style.setProperty('--stamp', m.placeholder ? '#8D8778' : 'var(--ember)')
-    const art = m.image ? `<img src="${m.image}" alt="${m.name}" loading="lazy" />` : makeArt(m.art, file.accent)
-    sec.innerHTML = `
-      <div class="mission__art">${art}</div>
-      <div class="mission__file">
-        <div class="mission__num"><i></i>File ${file.id} · ${file.cover} · Mission ${String(mi + 1).padStart(2, '0')}</div>
-        <h3 class="mission__name caps">${m.name}</h3>
-        <div class="mission__tag small">${m.tagline}</div>
-        <p class="mission__text" data-text="${m.text.replace(/"/g, '&quot;')}">${m.text.replace(/\S/g, '█')}</p>
-        <dl class="mission__meta">${m.meta.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-        ${m.link ? `<a class="mission__link small" href="${m.link}" target="_blank" rel="noopener">Open file →</a>` : ''}
-      </div>
-      <div class="stamp">${m.placeholder ? 'Pending' : 'Declassified'}</div>
-      <div class="mission__progress"><b>${String(missionNo).padStart(2, '0')}</b> / ${String(total).padStart(2, '0')}</div>
-      <div class="letterbox"></div>`
-    host.appendChild(sec)
-  })
-})
+/* ---------------- projects deck ---------------- */
+const deckHost = $('#missions')
+const projects = buildDeck(deckHost, files)
 
 /* ---------------- intro ---------------- */
 const introEl = $('#intro')
@@ -203,48 +167,13 @@ mm.add({ desktop: '(min-width: 761px)', motion: '(prefers-reduced-motion: no-pre
   typed.textContent = ''
   ScrollTrigger.create({ trigger: '.briefing', start: 'top 40%', once: true, onEnter: () => decode(typed, typedText, 2.6) })
 
-  // File intros: cards fall through the screen
-  $$('.file-intro').forEach((sec) => {
-    const cards = $$('.card', sec)
-    const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: desktop ? 'top top' : 'top 80%', end: desktop ? '+=100%' : 'bottom top', pin: desktop, scrub: 0.8 } })
-    cards.forEach((c, i) => {
-      const left = (i / cards.length) * 100 + (Math.random() * 6 - 3)
-      gsap.set(c, { left: `${left}%`, top: '-20%', rotate: Math.random() * 60 - 30 })
-      tl.to(c, { top: '120%', rotate: `+=${Math.random() * 400 - 200}`, ease: 'none', duration: 1 }, i * 0.06)
-    })
-    gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top 75%', toggleActions: 'play none none reverse' } })
-      .from($('.file-intro__num', sec), { letterSpacing: '0.5em', autoAlpha: 0, ease: 'power3.out', duration: 1.4 }, 0)
-      .from([$('.file-intro__cover', sec), $('.file-intro__label', sec)], { y: 20, autoAlpha: 0, duration: 0.8, stagger: 0.1 }, 0.4)
-  })
+  const undoDeck = animateDeck(deckHost, projects, files, { desktop, reduce: false })
 
-  // Missions: pinned dossier, art slides in, text decodes, stamp thumps
-  $$('.mission').forEach((sec) => {
-    const text = $('.mission__text', sec)
-    const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: desktop ? 'top top' : 'top 75%', end: desktop ? '+=90%' : 'center center', pin: desktop, scrub: 0.6 } })
-    tl.from($('.mission__art', sec), { clipPath: 'inset(0 0 0 100%)', ease: 'power2.inOut', duration: 0.5 }, 0)
-      .from($('.mission__art > *', sec), { scale: 1.25, ease: 'power1.out', duration: 1 }, 0)
-      .from($('.mission__name', sec), { y: 60, autoAlpha: 0, duration: 0.35 }, 0.05)
-      .from([$('.mission__num', sec), $('.mission__tag', sec)], { autoAlpha: 0, y: 20, duration: 0.3, stagger: 0.05 }, 0.1)
-      .from($$('.mission__meta > div, .mission__link', sec), { autoAlpha: 0, y: 16, duration: 0.25, stagger: 0.05 }, 0.35)
-      .fromTo($('.stamp', sec), { scale: 2.4, autoAlpha: 0, rotate: -20 }, { scale: 1, autoAlpha: 0.9, rotate: -9, duration: 0.18, ease: 'back.out(3)' }, 0.6)
-      .to({}, { duration: 0.4 })
-    $$('.route, .wire, .tool', sec).forEach((p) => {
-      const len = p.getTotalLength ? p.getTotalLength() : 600
-      tl.fromTo(p, { strokeDashoffset: len, strokeDasharray: `${len}` }, { strokeDashoffset: 0, duration: 0.6, ease: 'none' }, 0.2)
-    })
-    $$('.bar', sec).forEach((b, i) => tl.from(b, { scaleY: 0, transformOrigin: '50% 100%', duration: 0.3 }, 0.3 + i * 0.05))
-    $$('.node', sec).forEach((n, i) => tl.from(n, { autoAlpha: 0, y: 20, duration: 0.2 }, 0.15 + i * 0.07))
-    $$('.bore circle', sec).forEach((c, i) => tl.from(c, { autoAlpha: 0, duration: 0.1 }, 0.4 + i * 0.03))
-    ScrollTrigger.create({ trigger: sec, start: desktop ? 'top 30%' : 'top 70%', once: true, onEnter: () => decode(text, text.dataset.text, 1.8) })
-  })
-
-  return () => { typed.textContent = typedText }
+  return () => { typed.textContent = typedText; undoDeck() }
 })
 
-// Without motion: show decoded text immediately
-if (reduce) {
-  $$('.mission__text').forEach((t) => (t.textContent = t.dataset.text))
-}
+// Without motion: a static stack of project cards
+if (reduce) animateDeck(deckHost, projects, files, { desktop: true, reduce: true })
 
 /* ---------------- finale ---------------- */
 const vid = $('#finaleVideo')
