@@ -10,17 +10,16 @@
   <meta property="og:description" content="Designer · Coder · Machinist" />
   <meta property="og:image" content="https://taftaras.com/media/og.jpg" />
   <link rel="preload" href="./fonts/josefin.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="./media/taras.webp" as="image" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230A0A0B'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23E9B96E' stroke-width='4'/%3E%3Ctext x='32' y='41' font-family='sans-serif' font-size='24' fill='%23EFE6D2' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E" />
-  <script type="module" crossorigin src="./assets/index-D7C504h_.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CiGHCmaZ.css">
+  <script type="module" crossorigin src="./assets/index-Do8qa_UQ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Cj2pnPKN.css">
 </head>
 <body>
   <!-- ========== OPENING TITLES ========== -->
   <div id="intro" class="intro" aria-hidden="true">
     <canvas id="tunnel" class="tunnel"></canvas>
     <div class="intro__ring"></div>
-    <img class="intro__man" src="./media/taras.webp" alt="" />
+    <div class="hairline"></div>
     <div class="intro__pitch small">From pixels to steel</div>
     <h1 class="intro__title caps" aria-label="Taras"><span>T</span><span>A</span><span>R</span><span>A</span><span>S</span></h1>
     <div class="intro__roles small"><span>Designer</span><i>·</i><span>Coder</span><i>·</i><span>Machinist</span></div>
@@ -48,7 +47,7 @@
     <section class="hero" id="hero">
       <canvas id="tunnel2" class="tunnel"></canvas>
       <div class="hero__ring"></div>
-      <img class="hero__man" src="./media/taras.webp" alt="Taras in a black tuxedo" />
+      <div class="hairline"></div>
       <div class="hero__pitch small">From pixels to steel</div>
       <h2 class="hero__title caps">Taras</h2>
       <div class="hero__roles small">Designer · Coder · Machinist</div>
@@ -62,12 +61,26 @@
         <div class="briefing__bg caps">TARAS</div>
       </div>
       <div class="briefing__floor"></div>
-      <div class="lineup">
-        <figure class="agent" data-x="-3"><img src="./media/silhouette.webp" alt="" /><span class="agent__shadow"></span><figcaption class="small">Designer</figcaption></figure>
-        <figure class="agent" data-x="-1.6"><img src="./media/silhouette.webp" alt="" /><span class="agent__shadow"></span><figcaption class="small">Coder</figcaption></figure>
-        <figure class="agent" data-x="1.6"><img src="./media/silhouette.webp" alt="" /><span class="agent__shadow"></span><figcaption class="small">Machinist</figcaption></figure>
+      <div class="covers" aria-label="Three cover identities">
+        <article class="cover" data-i="0">
+          <span class="cover__pip">D</span>
+          <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 78 L68 32 L78 42 L32 88 Z"/><path d="M68 32 L76 14 L86 24 Z" class="fill"/><path d="M14 92 L24 86"/><circle cx="50" cy="50" r="44" class="faint"/></svg>
+          <h3 class="small">Designer</h3><p>Brands, posters, visuals</p>
+          <span class="cover__pip cover__pip--b">D</span>
+        </article>
+        <article class="cover cover--dark" data-i="1">
+          <span class="cover__pip">C</span>
+          <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M36 28 L14 50 L36 72"/><path d="M64 28 L86 50 L64 72"/><path d="M57 20 L43 80"/><circle cx="50" cy="50" r="44" class="faint"/></svg>
+          <h3 class="small">Coder</h3><p>Games, web apps, AI</p>
+          <span class="cover__pip cover__pip--b">C</span>
+        </article>
+        <article class="cover" data-i="2">
+          <span class="cover__pip">M</span>
+          <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="22"/><circle cx="50" cy="50" r="8" class="fill"/><path d="M50 8 V24 M50 76 V92 M8 50 H24 M76 50 H92"/><circle cx="50" cy="50" r="44" class="faint"/></svg>
+          <h3 class="small">Machinist</h3><p>CNC programs, production</p>
+          <span class="cover__pip cover__pip--b">M</span>
+        </article>
       </div>
-      <img class="briefing__hero" src="./media/taras.webp" alt="" />
       <div class="briefing__copy">
         <div class="kicker small">Briefing</div>
         <h2 class="briefing__head">From pixels<br />to steel.</h2>
