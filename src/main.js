@@ -177,13 +177,31 @@ if (reduce) animateDeck(deckHost, projects, files, { desktop: true, reduce: true
 
 /* ---------------- finale ---------------- */
 const vid = $('#finaleVideo')
+const loopVid = $('#finaleLoop')
+const finaleStage = $('.finale__stage')
 let loaded = false, played = false
 function loadVideo() {
   if (loaded) return
   loaded = true
-  $$('source', vid).forEach((s) => (s.src = s.dataset.src))
-  vid.load()
+  for (const v of [vid, loopVid]) {
+    $$('source', v).forEach((s) => (s.src = s.dataset.src))
+    v.preload = 'auto'
+    v.load()
+  }
 }
+// the intro plays once, then the march carries on forever in a seamless loop
+function startLoop() {
+  loopVid.currentTime = 0
+  const p = loopVid.play()
+  const show = () => finaleStage.classList.add('is-looping')
+  if (p && p.then) p.then(show).catch(() => {})
+  else show()
+}
+function stopLoop() {
+  finaleStage.classList.remove('is-looping')
+  loopVid.pause()
+}
+vid.addEventListener('ended', () => { if (!reduce) startLoop() })
 function reveal() {
   const tl = gsap.timeline()
   tl.fromTo('.finale__title', { autoAlpha: 0, letterSpacing: '0.02em' }, { autoAlpha: 0.95, letterSpacing: '0.16em', duration: 1.8, ease: 'power3.out' })
@@ -195,11 +213,12 @@ function playFinale() {
   played = true
   loadVideo()
   if (reduce) { vid.poster = '/media/finale-end.jpg'; reveal(); return }
+  stopLoop()
   vid.currentTime = 0
   const p = vid.play()
   if (p && p.catch) p.catch(() => reveal())
   // reveal the name as he reaches the camera
-  const onTime = () => { if (vid.duration && vid.currentTime > vid.duration - 3.2) { vid.removeEventListener('timeupdate', onTime); reveal() } }
+  const onTime = () => { if (vid.duration && vid.currentTime > Math.min(6.8, vid.duration - 1.6)) { vid.removeEventListener('timeupdate', onTime); reveal() } }
   vid.addEventListener('timeupdate', onTime)
 }
 ScrollTrigger.create({ trigger: '.finale', start: 'top 160%', once: true, onEnter: loadVideo })

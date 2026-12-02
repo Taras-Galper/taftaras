@@ -99,8 +99,13 @@
   <section class="finale" id="finale">
     <div class="finale__stage">
       <video id="finaleVideo" class="finale__video" muted playsinline preload="none" poster="/media/finale-poster.jpg">
-        <source data-src="/media/finale.webm" type="video/webm" />
+        <source data-src="/media/finale.av1.mp4" type='video/mp4; codecs="av01.0.05M.08"' />
         <source data-src="/media/finale.mp4" type="video/mp4" />
+      </video>
+      <!-- seamless march loop, takes over when the intro ends -->
+      <video id="finaleLoop" class="finale__video finale__video--loop" muted playsinline loop preload="none" aria-hidden="true">
+        <source data-src="/media/finale-loop.av1.mp4" type='video/mp4; codecs="av01.0.05M.08"' />
+        <source data-src="/media/finale-loop.mp4" type="video/mp4" />
       </video>
       <div class="finale__shade"></div>
       <div class="finale__title caps">TARAS</div>
