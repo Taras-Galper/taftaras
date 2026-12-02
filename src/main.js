@@ -55,21 +55,22 @@ const projects = buildDeck(deckHost, files)
 /* ---------------- opening: from pixels to steel ---------------- */
 const hero = $('#hero')
 const forge = buildForge(hero)
-const seen = (() => { try { return localStorage.getItem('tt-intro-seen') === '1' } catch { return false } })()
 let opened = false
 function openSite() {
   if (opened) return
   opened = true
-  try { localStorage.setItem('tt-intro-seen', '1') } catch {}
   document.body.classList.remove('is-intro')
   document.documentElement.classList.add('is-ready')
   hero.classList.add('is-done')
   lenis && lenis.start()
 }
-if (reduce || seen) {
+// plays on every visit; Skip (or Esc) jumps to the finished plate
+if (reduce) {
   forge.finish()
   openSite()
 } else {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+  window.scrollTo(0, 0)
   document.body.classList.add('is-intro')
   lenis && lenis.stop()
   forge.tl.eventCallback('onComplete', openSite)
