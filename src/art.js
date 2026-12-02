@@ -86,7 +86,7 @@ function poster(accent) {
   <text x="480" y="300" text-anchor="middle" font-family="Josefin Sans" font-weight="100" font-size="230" fill="rgba(0,0,0,.18)" letter-spacing="20">DESIGN</text>
   <circle cx="480" cy="300" r="120" fill="none" stroke="#E9B96E" stroke-width="5"/>
   <path d="M440 470 L800 720 L560 720 Z" fill="rgba(0,0,0,.22)"/>
-  <image href="/media/silhouette.webp" x="400" y="190" width="160" height="290" preserveAspectRatio="xMidYMax meet"/>
+  <rect x="430" y="250" width="100" height="100" fill="#0A0A0B" transform="rotate(45 480 300)"/>
   <text x="80" y="640" font-family="Tenor Sans" font-size="22" letter-spacing="10" fill="${accent}">CLASSIFIED · BRIEF INCOMING</text>
   </svg>`
 }

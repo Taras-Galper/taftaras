@@ -141,11 +141,12 @@ function playIntro() {
   lenis && lenis.stop()
   const letters = $$('.intro__title span')
   const tl = gsap.timeline({ onComplete: () => finishIntro(false) })
-  tl.set(['.intro__ring', '.intro__man', '.intro__pitch', '.intro__roles span', '.intro__roles i', '#tunnel'], { autoAlpha: 0 })
+  tl.set(['.intro__ring', '.intro .hairline', '.intro__pitch', '.intro__roles span', '.intro__roles i', '#tunnel'], { autoAlpha: 0 })
     .set(letters, { autoAlpha: 0, letterSpacing: 0 })
     .to('#tunnel', { autoAlpha: 1, duration: 1.6, ease: 'power1.in' }, 0.3)
     .fromTo('.intro__ring', { scale: 0.2, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1.4, ease: 'expo.out' }, 1.2)
-    .fromTo('.intro__man', { autoAlpha: 0, y: 60, scale: 0.92 }, { autoAlpha: 1, y: 0, scale: 1, duration: 1.8, ease: 'power3.out' }, 1.7)
+    .fromTo('.intro .hairline', { scaleX: 0, autoAlpha: 1 }, { scaleX: 1, autoAlpha: 1, duration: 1.6, ease: 'expo.inOut' }, 0.6)
+    .fromTo('.intro__ring', { filter: 'brightness(.6)' }, { filter: 'brightness(1.15)', duration: 0.5, yoyo: true, repeat: 1 }, 2.4)
     .fromTo(letters, { autoAlpha: 0, y: 40, filter: 'blur(12px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 1.1, stagger: 0.12, ease: 'power3.out' }, 2.7)
     .fromTo('.intro__title', { letterSpacing: '0em' }, { letterSpacing: '.18em', duration: 2.4, ease: 'power2.out' }, 2.7)
     .to('.intro__pitch', { autoAlpha: 1, duration: 0.8 }, 4)
@@ -176,29 +177,26 @@ mm.add({ desktop: '(min-width: 761px)', motion: '(prefers-reduced-motion: no-pre
   const { desktop, motion } = ctx.conditions
   if (!motion) return
 
-  // Hero: ring and man recede as you scroll away
+  // Hero: the aperture closes as you scroll away
   gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
-    .to('.hero__man', { yPercent: 12, scale: 1.08, ease: 'none' }, 0)
+    .to('.hero .hairline', { scaleX: 0, ease: 'none' }, 0)
     .to('.hero__title', { yPercent: -60, autoAlpha: 0, ease: 'none' }, 0)
-    .to('.hero__ring', { scale: 1.6, autoAlpha: 0, ease: 'none' }, 0)
+    .to('.hero__ring', { scale: 0.05, ease: 'power1.in' }, 0)
 
   // Hero tunnel only runs while visible
   ScrollTrigger.create({ trigger: '.hero', start: 'top bottom', end: 'bottom top', onToggle: (s) => (s.isActive ? tun2.start() : tun2.stop()) })
 
-  // Briefing lineup
-  const agents = $$('.agent')
+  // Briefing: the three cover cards are dealt onto the table
+  const covers = $$('.cover')
   const bt = gsap.timeline({
     scrollTrigger: desktop
       ? { trigger: '.briefing', start: 'top top', end: '+=120%', pin: true, scrub: 0.6 }
       : { trigger: '.briefing', start: 'top 70%', end: 'center center', scrub: 0.6 },
   })
   bt.from('.briefing__bg', { xPercent: 12, autoAlpha: 0, ease: 'none' }, 0)
-    .from('.briefing__hero', { yPercent: 18, autoAlpha: 0, ease: 'power2.out' }, 0)
-  agents.forEach((a) => {
-    const x = parseFloat(a.dataset.x)
-    const sx = desktop ? Math.min(window.innerWidth / 9, 150) : window.innerWidth / 7.5
-    bt.fromTo(a, { x: 0, xPercent: -50, autoAlpha: 0 }, { x: x * sx, xPercent: -50, autoAlpha: 1, ease: 'power2.out' }, 0.15)
-    bt.fromTo($('.agent__shadow', a), { skewX: 0, scaleY: 0, xPercent: -50 }, { skewX: x > 0 ? -38 : 38, scaleY: 1, xPercent: -50, ease: 'none' }, 0.3)
+  covers.forEach((c, i) => {
+    bt.from(c, { y: window.innerHeight * 0.8, x: (1 - i) * 120, rotation: (i - 1) * -40, autoAlpha: 0, ease: 'power3.out', duration: 0.5 }, 0.08 + i * 0.12)
+    bt.from(c.querySelector('svg'), { scale: 0.4, autoAlpha: 0, duration: 0.3 }, 0.35 + i * 0.12)
   })
   bt.from('.briefing__copy > *', { y: 30, autoAlpha: 0, stagger: 0.08, ease: 'power2.out' }, 0.35)
   const typed = $('[data-typed]'); const typedText = typed.textContent
