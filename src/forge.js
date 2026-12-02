@@ -67,9 +67,9 @@ const MARKUP = `
   <div class="forge__readout" aria-hidden="true"></div>
   <div class="forge__layer forge__shade"></div>`
 
-// The review cut ran 15.7 s; the site plays the same beats in about 8.6 s.
+// Stage start times (s). NEW can compress the review cut; Taras chose the full 15.7 s.
 const OLD = [0, 3.4, 5.9, 10.1, 11.7, 13.6, 15.7]
-const NEW = [0, 1.7, 3.0, 5.6, 6.6, 7.6, 8.8]
+const NEW = OLD.slice()
 function T(t) {
   for (let i = 1; i < OLD.length; i++) {
     if (t <= OLD[i]) return NEW[i - 1] + ((t - OLD[i - 1]) / (OLD[i] - OLD[i - 1])) * (NEW[i] - NEW[i - 1])
