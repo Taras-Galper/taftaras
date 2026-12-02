@@ -13,18 +13,6 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230A0A0B'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23E9B96E' stroke-width='4'/%3E%3Ctext x='32' y='41' font-family='sans-serif' font-size='24' fill='%23EFE6D2' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E" />
 </head>
 <body>
-  <!-- ========== OPENING TITLES ========== -->
-  <div id="intro" class="intro" aria-hidden="true">
-    <canvas id="tunnel" class="tunnel"></canvas>
-    <div class="intro__ring"></div>
-    <div class="hairline"></div>
-    <div class="intro__pitch small">From pixels to steel</div>
-    <h1 class="intro__title caps" aria-label="Taras"><span>T</span><span>A</span><span>R</span><span>A</span><span>S</span></h1>
-    <div class="intro__roles small"><span>Designer</span><i>·</i><span>Coder</span><i>·</i><span>Machinist</span></div>
-    <button class="intro__skip" id="skip" type="button">Skip intro</button>
-    <div class="letterbox"></div>
-  </div>
-
   <!-- ========== HUD ========== -->
   <header class="hud">
     <a href="#top" class="hud__mark small">taftaras.com</a>
@@ -41,16 +29,11 @@
   <div class="grain" aria-hidden="true"></div>
 
   <main id="top">
-    <!-- HERO (after intro) -->
-    <section class="hero" id="hero">
-      <canvas id="tunnel2" class="tunnel"></canvas>
-      <div class="hero__ring"></div>
-      <div class="hairline"></div>
-      <div class="hero__pitch small">From pixels to steel</div>
-      <h2 class="hero__title caps">Taras</h2>
-      <div class="hero__roles small">Designer · Coder · Machinist</div>
+    <!-- HERO: the name is sketched, drafted, machined and finished (src/forge.js) -->
+    <section class="hero forge" id="hero">
+      <h1 class="sr-only">Taras: from pixels to steel. Designer, coder, machinist.</h1>
+      <button class="forge__skip small" id="skip" type="button">Skip intro</button>
       <div class="scrollcue small">Scroll <span></span></div>
-      <div class="letterbox"></div>
     </section>
 
     <!-- BRIEFING -->

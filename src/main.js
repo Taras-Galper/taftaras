@@ -5,6 +5,7 @@ import Lenis from 'lenis'
 import { files } from './data.js'
 import { buildDeck, animateDeck } from './cards.js'
 import { toggleSound } from './sound.js'
+import { buildForge } from './forge.js'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -24,37 +25,6 @@ if (!reduce) {
     const id = a.getAttribute('href')
     if (id.length > 1 && $(id)) { e.preventDefault(); lenis.scrollTo(id, { duration: 1.6 }) }
   }))
-}
-
-/* ---------------- spiral tunnel ---------------- */
-function tunnel(canvas) {
-  const c = canvas.getContext('2d')
-  let w, h, dpr, running = true, rot = 0
-  const size = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 2)
-    w = canvas.clientWidth; h = canvas.clientHeight
-    canvas.width = w * dpr; canvas.height = h * dpr
-  }
-  size(); window.addEventListener('resize', size)
-  const draw = () => {
-    if (!running) return
-    c.setTransform(dpr, 0, 0, dpr, 0, 0)
-    c.clearRect(0, 0, w, h)
-    const cx = w / 2, cy = h * 0.46, scale = Math.max(w, h) / 1270
-    for (let i = 0; i < 70; i++) {
-      const r = (40 + i * i * 0.55) * scale
-      const gold = i % 9 === 4
-      c.save(); c.translate(cx, cy); c.rotate(((i * 7.5 + rot * (1 + i * 0.01)) * Math.PI) / 180)
-      c.beginPath(); c.ellipse(0, 0, r * 1.25, r, 0, 0, Math.PI * 2)
-      c.strokeStyle = gold ? 'rgba(233,185,110,.7)' : 'rgba(79,138,92,.3)'
-      c.lineWidth = gold ? 2 : 0.9
-      c.stroke(); c.restore()
-    }
-    if (!reduce) rot += 0.12
-    requestAnimationFrame(draw)
-  }
-  draw()
-  return { stop: () => (running = false), start: () => { if (!running) { running = true; draw() } } }
 }
 
 /* ---------------- decode text effect ---------------- */
@@ -82,56 +52,32 @@ function decode(el, text, dur = 1.4) {
 const deckHost = $('#missions')
 const projects = buildDeck(deckHost, files)
 
-/* ---------------- intro ---------------- */
-const introEl = $('#intro')
+/* ---------------- opening: from pixels to steel ---------------- */
+const hero = $('#hero')
+const forge = buildForge(hero)
 const seen = (() => { try { return localStorage.getItem('tt-intro-seen') === '1' } catch { return false } })()
-const tun1 = tunnel($('#tunnel'))
-const tun2 = tunnel($('#tunnel2'))
-
-function finishIntro(fast) {
+let opened = false
+function openSite() {
+  if (opened) return
+  opened = true
   try { localStorage.setItem('tt-intro-seen', '1') } catch {}
   document.body.classList.remove('is-intro')
   document.documentElement.classList.add('is-ready')
-  gsap.to(introEl, {
-    autoAlpha: 0, duration: fast ? 0.4 : 1.1, ease: 'power2.inOut',
-    onComplete: () => { introEl.remove(); tun1.stop() },
-  })
+  hero.classList.add('is-done')
   lenis && lenis.start()
-  heroIn()
 }
-
-function playIntro() {
+if (reduce || seen) {
+  forge.finish()
+  openSite()
+} else {
   document.body.classList.add('is-intro')
   lenis && lenis.stop()
-  const letters = $$('.intro__title span')
-  const tl = gsap.timeline({ onComplete: () => finishIntro(false) })
-  tl.set(['.intro__ring', '.intro .hairline', '.intro__pitch', '.intro__roles span', '.intro__roles i', '#tunnel'], { autoAlpha: 0 })
-    .set(letters, { autoAlpha: 0, letterSpacing: 0 })
-    .to('#tunnel', { autoAlpha: 1, duration: 1.6, ease: 'power1.in' }, 0.3)
-    .fromTo('.intro__ring', { scale: 0.2, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1.4, ease: 'expo.out' }, 1.2)
-    .fromTo('.intro .hairline', { scaleX: 0, autoAlpha: 1 }, { scaleX: 1, autoAlpha: 1, duration: 1.6, ease: 'expo.inOut' }, 0.6)
-    .fromTo('.intro__ring', { filter: 'brightness(.6)' }, { filter: 'brightness(1.15)', duration: 0.5, yoyo: true, repeat: 1 }, 2.4)
-    .fromTo(letters, { autoAlpha: 0, y: 40, filter: 'blur(12px)' }, { autoAlpha: 1, y: 0, filter: 'blur(0px)', duration: 1.1, stagger: 0.12, ease: 'power3.out' }, 2.7)
-    .fromTo('.intro__title', { letterSpacing: '0em' }, { letterSpacing: '.18em', duration: 2.4, ease: 'power2.out' }, 2.7)
-    .to('.intro__pitch', { autoAlpha: 1, duration: 0.8 }, 4)
-    .to(['.intro__roles span', '.intro__roles i'], { autoAlpha: 1, duration: 0.25, stagger: 0.22 }, 4.4)
-    .to({}, { duration: 1.3 })
-  $('#skip').addEventListener('click', () => { tl.kill(); finishIntro(true) })
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.contains(introEl)) { tl.kill(); finishIntro(true) } }, { once: true })
-}
-
-function heroIn() {
-  if (reduce) return
-  gsap.from('.hero__ring', { scale: 0.85, autoAlpha: 0, duration: 1.2, ease: 'expo.out' })
-  gsap.from('.hero__title', { autoAlpha: 0, letterSpacing: '0.3em', duration: 1.4, ease: 'power3.out' })
-}
-
-if (reduce || seen) {
-  introEl.remove(); tun1.stop()
-  document.documentElement.classList.add('is-ready')
-  heroIn()
-} else {
-  playIntro()
+  forge.tl.eventCallback('onComplete', openSite)
+  const skip = () => { if (opened) return; forge.finish(); openSite() }
+  $('#skip').addEventListener('click', skip)
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') skip() })
+  const go = () => forge.play()
+  document.fonts && document.fonts.ready ? document.fonts.ready.then(go) : go()
 }
 
 /* ---------------- scroll scenes ---------------- */
@@ -141,14 +87,10 @@ mm.add({ desktop: '(min-width: 761px)', motion: '(prefers-reduced-motion: no-pre
   const { desktop, motion } = ctx.conditions
   if (!motion) return
 
-  // Hero: the aperture closes as you scroll away
+  // Hero: the finished plate slides up and dims as you scroll away
   gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } })
-    .to('.hero .hairline', { scaleX: 0, ease: 'none' }, 0)
-    .to('.hero__title', { yPercent: -60, autoAlpha: 0, ease: 'none' }, 0)
-    .to('.hero__ring', { scale: 0.05, ease: 'power1.in' }, 0)
-
-  // Hero tunnel only runs while visible
-  ScrollTrigger.create({ trigger: '.hero', start: 'top bottom', end: 'bottom top', onToggle: (s) => (s.isActive ? tun2.start() : tun2.stop()) })
+    .to('.forge__svg', { yPercent: -18, scale: 0.94, ease: 'none' }, 0)
+    .to('.forge__shade', { opacity: 1, ease: 'none' }, 0)
 
   // Briefing: the three cover cards are dealt onto the table
   const covers = $$('.cover')
