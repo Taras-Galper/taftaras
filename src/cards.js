@@ -123,7 +123,7 @@ export function animateDeck(host, projects, files, { desktop, reduce }) {
     return () => {}
   }
 
-  const N = desktop ? 16 : 9
+  const N = desktop ? 80 : 45
   const flyers = makeFlyers(host, N, files)
   const rnd = gsap.utils.random
   const vw = window.innerWidth, vh = window.innerHeight
@@ -139,7 +139,7 @@ export function animateDeck(host, projects, files, { desktop, reduce }) {
     return { rot: turn ? 90 : 0, scale: (turn ? fh / w : fh / h) * 1.02 }
   })
   const MID = Math.floor(flyers.length / 2)
-  const GAP = 3 // px between cards in the deck
+  const GAP = 0.7 // px between cards in the deck
 
   const STEP = 3 // timeline units per project
   const tl = gsap.timeline({
@@ -195,8 +195,8 @@ export function animateDeck(host, projects, files, { desktop, reduce }) {
           '--o': [1, 1, 1, 0],
         },
         rotation: `+=${rnd(-220, 220)}`, rotationX: rnd(-60, 60), rotationY: 180 + rnd(160, 380) * (Math.random() < 0.5 ? -1 : 1),
-        duration: 0.8, ease: 'none', easeEach: 'power2.out', immediateRender: false,
-      }, t + BURST + Math.abs(k - MID) * 0.01)
+        duration: 1.25, ease: 'none', easeEach: 'power2.out', immediateRender: false,
+      }, t + BURST + Math.abs(k - MID) * 0.004 + Math.random() * 0.05)
     })
 
     // 3. the presenting card shoots out of the middle of the deck and sticks to the glass
