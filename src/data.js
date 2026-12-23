@@ -56,6 +56,14 @@ export const files = [
         meta: [['Role', 'Workflow designer'], ['Tool', 'ComfyUI'], ['Output', 'AI video']],
         art: 'nodes',
       },
+      {
+        name: 'Ice Ice Baby',
+        tagline: '3D memory game',
+        text: 'A tiny ice cream shop with a memory test. Look hard at the order, then pour the same one before time runs out.',
+        meta: [['Role', 'Solo developer'], ['Engine', 'Three.js'], ['Built with', 'Claude Code']],
+        link: 'https://taftaras.com/ice-ice-baby/',
+        image: '/media/ice-ice-baby.jpg',
+      },
     ],
   },
   {
